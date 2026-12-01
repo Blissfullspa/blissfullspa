@@ -173,7 +173,130 @@
       }
     });
   </script>
+<!-- Spa Photo Lightbox -->
+<style>
+#spa-gallery img {
+  cursor: zoom-in;
+  transition: opacity 0.3s;
+}
 
+#spa-gallery img:hover {
+  opacity: 0.85;
+}
+
+#spa-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.94);
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+#spa-lightbox img {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+#spa-lightbox button {
+  position: absolute;
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 36px;
+  cursor: pointer;
+  padding: 10px;
+}
+
+#spa-close {
+  top: 10px;
+  right: 15px;
+}
+
+#spa-prev {
+  left: 5px;
+  top: 45%;
+}
+
+#spa-next {
+  right: 5px;
+  top: 45%;
+}
+</style>
+
+<div id="spa-lightbox" role="dialog"
+     aria-label="Spa photo viewer"
+     aria-modal="true">
+  <button id="spa-close" aria-label="Close">&times;</button>
+  <button id="spa-prev" aria-label="Previous">&#10094;</button>
+  <img id="spa-large-photo" alt="Spa photo">
+  <button id="spa-next" aria-label="Next">&#10095;</button>
+</div>
+
+<script>
+(function() {
+  const photos = document.querySelectorAll('#spa-gallery img');
+  const lightbox = document.getElementById('spa-lightbox');
+  const largePhoto = document.getElementById('spa-large-photo');
+  const closeButton = document.getElementById('spa-close');
+  let current = 0;
+
+  function showPhoto(index) {
+    if (!photos.length) return;
+    current = (index + photos.length) % photos.length;
+    largePhoto.src = photos[current].src;
+    largePhoto.alt = photos[current].alt;
+    lightbox.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePhoto() {
+    lightbox.style.display = 'none';
+    document.body.style.overflow = '';
+    photos[current]?.focus();
+  }
+
+  photos.forEach((photo, index) => {
+    photo.tabIndex = 0;
+    photo.addEventListener('click', () => {
+      showPhoto(index);
+      closeButton.focus();
+    });
+    photo.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showPhoto(index);
+        closeButton.focus();
+      }
+    });
+  });
+
+  closeButton.onclick = closePhoto;
+
+  document.getElementById('spa-prev').onclick =
+    () => showPhoto(current - 1);
+
+  document.getElementById('spa-next').onclick =
+    () => showPhoto(current + 1);
+
+  lightbox.onclick = function(e) {
+    if (e.target === lightbox) closePhoto();
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if (lightbox.style.display !== 'flex') return;
+    if (e.key === 'Escape') closePhoto();
+    if (e.key === 'ArrowLeft') showPhoto(current - 1);
+    if (e.key === 'ArrowRight') showPhoto(current + 1);
+  });
+})();
+</script>
+<!-- End Spa Photo Lightbox -->
 </body>
 </html>
 
